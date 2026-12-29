@@ -24,6 +24,34 @@
 
 ---
 
+## Live Public Endpoints (`ap-south-1`)
+
+> **Important:** Because no custom domain / TLS certificate is attached, all endpoints run on **HTTP (port 80)**. If your browser (such as Brave) auto-upgrades `http://` to `https://`, disable **Upgrade connections to HTTPS** for the site or open with explicit `http://...:80`.
+
+| Service / Dashboard | Public URL | Description |
+| :--- | :--- | :--- |
+| **Storefront (Frontend)** | http://k8s-pokevaultalb-4dbcce7d36-746159784.ap-south-1.elb.amazonaws.com | Containerized Vite storefront (Nginx) |
+| **API Health** | http://k8s-pokevaultalb-4dbcce7d36-746159784.ap-south-1.elb.amazonaws.com/api/health | Gateway → `order-service` + RDS MySQL status |
+| **Catalog API** | http://k8s-pokevaultalb-4dbcce7d36-746159784.ap-south-1.elb.amazonaws.com/api/cards | 64 products (`catalog-service` + Redis + MySQL) |
+| **Categories API** | http://k8s-pokevaultalb-4dbcce7d36-746159784.ap-south-1.elb.amazonaws.com/api/categories | 18 storefront categories |
+| **Argo CD UI** | http://k8s-argocd-pokevaul-8f56b3c4dd-1595563976.ap-south-1.elb.amazonaws.com | GitOps continuous delivery dashboard |
+| **Grafana UI** | http://k8s-monitori-pokevaul-ad63738681-1786242795.ap-south-1.elb.amazonaws.com | Metrics, Loki logs & OpenCost dashboards |
+| **OpenCost UI** | http://k8s-monitori-pokevaul-bd60281e90-751691335.ap-south-1.elb.amazonaws.com | Real-time Kubernetes cost visibility |
+| **Prometheus UI** | http://k8s-monitori-pokevaul-580305f2ea-362867592.ap-south-1.elb.amazonaws.com | Raw metrics & scrape targets |
+
+*(Loki and Alloy run as in-cluster log aggregation services and are queried directly inside Grafana → Explore → Loki.)*
+
+### Retrieve Dashboard Passwords
+```bash
+# Argo CD (username: admin)
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d && echo
+
+# Grafana (username: admin)
+kubectl -n monitoring get secret kube-prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 -d && echo
+```
+
+---
+
 ## Featured Storefront Visuals
 
 | Charizard Slab | Pikachu Illustrator | Shining Rayquaza | Gengar Shadow |
@@ -148,21 +176,11 @@ To force rebuilding container images:
 bash scripts/deploy.sh --force-build
 ```
 
-### Access Dashboards (Port-Forward)
+### Access Dashboards
+Each dashboard is exposed on its own dedicated public ALB URL (`kubectl get ingress -A`), or you can optionally use port-forward locally:
 ```bash
-# Argo CD UI (http://localhost:8081)
-kubectl port-forward svc/argo-cd-argocd-server -n argocd 8081:80
-
-# Grafana UI (http://localhost:3000)
-kubectl port-forward svc/kube-prometheus-stack-grafana -n monitoring 3000:80
-
-# OpenCost UI (http://localhost:9090)
-kubectl port-forward svc/opencost -n monitoring 9090:9090
-```
-
-Retrieve the initial Argo CD admin password:
-```bash
-kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d && echo
+# List all public URLs
+kubectl get ingress -A
 ```
 
 ### Destroy Everything (Single Command)
