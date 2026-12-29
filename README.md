@@ -66,7 +66,9 @@ kubectl -n monitoring get secret kube-prometheus-stack-grafana -o jsonpath="{.da
 
 ## Architecture Overview
 
-Everything runs inside a **single unified Terraform root (`infra/`)** on **AWS EKS Auto Mode (`ap-south-1`)** — no custom domain required. A single AWS Application Load Balancer serves both the containerized Vite storefront (`/`) and the API gateway (`/api`).
+Everything runs inside a **single unified Terraform root (`infra/`)** on **AWS EKS Auto Mode (`ap-south-1`)** — no custom domain required. A single AWS Application Load Balancer serves both the containerized Vite storefront (`/`) and the API gateway (`/api`), while each observability/GitOps dashboard runs on its own dedicated public ALB URL.
+
+![PokéVault Legends — Cloud-Native Platform Architecture](public/assets/architecture-diagram.jpg)
 
 ```mermaid
 flowchart TD
