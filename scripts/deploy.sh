@@ -133,8 +133,17 @@ echo "[deploy] Configuring kubectl context for ${EKS_CLUSTER_NAME}..."
 aws eks update-kubeconfig --region "${REGION}" --name "${EKS_CLUSTER_NAME}"
 
 # 5. Update Argo CD root application manifest parameters
+PYTHON_BIN=""
+if command -v python3 >/dev/null 2>&1 && python3 -c "import sys" >/dev/null 2>&1; then
+  PYTHON_BIN="python3"
+elif command -v python >/dev/null 2>&1 && python -c "import sys" >/dev/null 2>&1; then
+  PYTHON_BIN="python"
+else
+  echo "[deploy] ERROR: Python 3 is required but not found on PATH." >&2
+  exit 1
+fi
 ROOT_APP_FILE="${REPO_ROOT}/gitops/root-app.yaml"
-ACCOUNT_ID="${ACCOUNT_ID}" REGION="${REGION}" GIT_REPO_URL="${GIT_REPO_URL}" ROOT_APP_FILE="${ROOT_APP_FILE}" python3 -c '
+ACCOUNT_ID="${ACCOUNT_ID}" REGION="${REGION}" GIT_REPO_URL="${GIT_REPO_URL}" ROOT_APP_FILE="${ROOT_APP_FILE}" "${PYTHON_BIN}" -c '
 import os, re
 
 root_app = os.environ["ROOT_APP_FILE"]
