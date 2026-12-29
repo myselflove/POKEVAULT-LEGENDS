@@ -14,7 +14,7 @@ spec:
     helm:
       parameters:
         - name: awsAccountId
-          value: "YOUR_AWS_ACCOUNT_ID"
+          value: "814542554646"
         - name: awsRegion
           value: "ap-south-1"
         - name: imageTag

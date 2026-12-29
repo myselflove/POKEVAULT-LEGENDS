@@ -1,1 +1,1 @@
-bucket = "pokevault-tfstate-YOUR_AWS_ACCOUNT_ID"
+bucket = "pokevault-tfstate-814542554646"
