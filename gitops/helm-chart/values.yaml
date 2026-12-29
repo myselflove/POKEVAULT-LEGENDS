@@ -8,7 +8,7 @@ frontend:
   port: 8080
   image:
     repository: "pokevault/frontend"
-    tag: "ab0a20c"
+    tag: "a116d46"
   resources:
     requests:
       cpu: "50m"
@@ -22,7 +22,7 @@ authService:
   port: 5001
   image:
     repository: "pokevault/auth-service"
-    tag: "ab0a20c"
+    tag: "a116d46"
   resources:
     requests:
       cpu: "100m"
@@ -36,7 +36,7 @@ catalogService:
   port: 5002
   image:
     repository: "pokevault/catalog-service"
-    tag: "ab0a20c"
+    tag: "a116d46"
   resources:
     requests:
       cpu: "100m"
@@ -50,7 +50,7 @@ orderService:
   port: 5003
   image:
     repository: "pokevault/order-service"
-    tag: "ab0a20c"
+    tag: "a116d46"
   resources:
     requests:
       cpu: "100m"
@@ -64,7 +64,7 @@ nginxGateway:
   port: 8080
   image:
     repository: "pokevault/nginx-gateway"
-    tag: "ab0a20c"
+    tag: "a116d46"
   resources:
     requests:
       cpu: "100m"
