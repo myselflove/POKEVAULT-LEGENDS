@@ -30,7 +30,7 @@ if [[ -n "${EKS_CLUSTER_NAME}" ]]; then
     echo "[destroy] Polling AWS ELBv2 until ALB is deleted..."
     while true; do
       ALB_COUNT=$(aws elbv2 describe-load-balancers --region "${REGION}" \
-        --query "length(LoadBalancers[?contains(LoadBalancerName, 'pokevault')])" --output text 2>/dev/null || echo "0")
+        --query "length(LoadBalancers[?contains(LoadBalancerName, 'pokevaul')])" --output text 2>/dev/null || echo "0")
       if [[ "${ALB_COUNT}" -eq 0 || "${ALB_COUNT}" == "None" ]]; then
         echo "[destroy] All ALBs removed."
         break
