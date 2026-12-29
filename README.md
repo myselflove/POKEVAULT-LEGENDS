@@ -54,22 +54,42 @@ kubectl -n monitoring get secret kube-prometheus-stack-grafana -o jsonpath="{.da
 
 ## Live Screenshots & Proof of Deployment
 
-### Production AWS Cloud Architecture (`ap-south-1`)
+### 1. Architecture Diagrams (`ap-south-1`)
 ![PokéVault Legends — Production AWS Cloud Architecture](public/assets/production-aws-architecture.jpg)
 
-### Live Storefront (AWS ALB)
+![PokéVault Legends — Cloud-Native Platform Architecture](public/assets/architecture-diagram.jpg)
+
+### 2. Live Storefront & API Gateway
+#### Storefront Home (AWS ALB)
 ![Live Storefront](public/assets/live-storefront.png)
 
-### Argo CD — GitOps (`Healthy` & `Synced`)
+#### Product Detail Page (Graded Slab Showcase)
+![Live Product Detail](public/assets/live-product-detail.png)
+
+#### API Gateway Health JSON (`/api/health` — MySQL Connected)
+![Live API Health JSON](public/assets/live-api-health.png)
+
+### 3. GitOps — Argo CD
+#### Applications View (`pokevault-production` — `Healthy` & `Synced`)
 ![Argo CD Applications](public/assets/live-argocd-apps.png)
 
-### Grafana — Kubernetes / Compute Resources / Cluster
+#### Network Topology (All 5 Public ALBs & Microservices)
+![Argo CD Network Topology](public/assets/live-argocd-topology.png)
+
+### 4. Observability & FinOps
+#### Grafana — Kubernetes / Compute Resources / Cluster
 ![Grafana Kubernetes Cluster Dashboard](public/assets/live-grafana-cluster.png)
 
-### OpenCost — Real-Time FinOps Cost Allocation
+#### Grafana — Kubernetes / Compute Resources / Namespace (`pokevault` Pods)
+![Grafana PokeVault Pods Dashboard](public/assets/live-grafana-pods.png)
+
+#### Grafana Loki — Live Pod Log Streaming (`{namespace="pokevault"}`)
+![Grafana Loki Explore Logs](public/assets/live-grafana-loki.png)
+
+#### OpenCost — Real-Time FinOps Cost Allocation
 ![OpenCost Dashboard](public/assets/live-opencost.png)
 
-### Prometheus — Live Scrape Targets (`UP`)
+#### Prometheus — Live Scrape Targets (`UP`)
 ![Prometheus Targets](public/assets/live-prometheus-targets.png)
 
 ---
@@ -89,8 +109,6 @@ kubectl -n monitoring get secret kube-prometheus-stack-grafana -o jsonpath="{.da
 ## Architecture Overview
 
 Everything runs inside a **single unified Terraform root (`infra/`)** on **AWS EKS Auto Mode (`ap-south-1`)** — no custom domain required. A single AWS Application Load Balancer serves both the containerized Vite storefront (`/`) and the API gateway (`/api`), while each observability/GitOps dashboard runs on its own dedicated public ALB URL.
-
-![PokéVault Legends — Cloud-Native Platform Architecture](public/assets/architecture-diagram.jpg)
 
 ```mermaid
 flowchart TD
