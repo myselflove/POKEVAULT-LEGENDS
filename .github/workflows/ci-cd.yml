@@ -1,0 +1,132 @@
+name: CI/CD (Build, Test, ECR & Argo CD)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  test-lint-build:
+    name: Test, Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install microservice dependencies
+        run: |
+          npm ci --prefix services/auth-service
+          npm ci --prefix services/catalog-service
+          npm ci --prefix services/order-service
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run storefront tests
+        run: npm test
+
+      - name: Run microservice tests
+        run: |
+          npm test --prefix services/auth-service
+          npm test --prefix services/catalog-service
+          npm test --prefix services/order-service
+
+      - name: Run contract audit
+        run: node test-contract-audit.mjs
+
+      - name: Build frontend bundle
+        run: npm run build
+
+  build-and-push-ecr:
+    name: Build & Push (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    needs: [test-lint-build]
+    # Runs only when AWS_ACCOUNT_ID repository variable is configured
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.AWS_ACCOUNT_ID != ''
+    permissions:
+      id-token: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - frontend
+          - auth-service
+          - catalog-service
+          - order-service
+          - nginx-gateway
+    env:
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/pokevault-github-ci-role
+          aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Docker image
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          REGISTRY="${{ steps.login-ecr.outputs.registry }}"
+          IMAGE_URI="${REGISTRY}/pokevault/${{ matrix.service }}"
+
+          if [[ "${{ matrix.service }}" == "frontend" ]]; then
+            docker build --platform linux/amd64 \
+              -t "${IMAGE_URI}:${SHORT_SHA}" \
+              -t "${IMAGE_URI}:latest" \
+              -f Dockerfile .
+          else
+            docker build --platform linux/amd64 \
+              -t "${IMAGE_URI}:${SHORT_SHA}" \
+              -t "${IMAGE_URI}:latest" \
+              "services/${{ matrix.service }}"
+          fi
+
+          docker push "${IMAGE_URI}:${SHORT_SHA}"
+          docker push "${IMAGE_URI}:latest"
+
+  update-gitops-tags:
+    name: Update Argo CD Image Tags
+    runs-on: ubuntu-latest
+    needs: [build-and-push-ecr]
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.AWS_ACCOUNT_ID != ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update Helm chart image tags for Argo CD sync
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          sed -i.bak -E "s/(tag:\s*).*/\1\"${SHORT_SHA}\"/" gitops/helm-chart/values.yaml
+          rm -f gitops/helm-chart/values.yaml.bak
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add gitops/helm-chart/values.yaml
+          git diff --cached --quiet || (git commit -m "chore(gitops): bump image tags to ${SHORT_SHA} [skip ci]" && git push)

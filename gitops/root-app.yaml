@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pokevault-production
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/myselflove/POKEVAULT-LEGENDS.git
+    targetRevision: HEAD
+    path: gitops/helm-chart
+    helm:
+      parameters:
+        - name: awsAccountId
+          value: "YOUR_AWS_ACCOUNT_ID"
+        - name: awsRegion
+          value: "ap-south-1"
+        - name: imageTag
+          value: "latest"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pokevault
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

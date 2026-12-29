@@ -1,0 +1,74 @@
+awsAccountId: "YOUR_AWS_ACCOUNT_ID"
+awsRegion: "ap-south-1"
+corsOrigin: "*"
+imageTag: "latest"
+
+frontend:
+  replicas: 2
+  port: 8080
+  image:
+    repository: "pokevault/frontend"
+    tag: "latest"
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"
+
+authService:
+  replicas: 2
+  port: 5001
+  image:
+    repository: "pokevault/auth-service"
+    tag: "latest"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+
+catalogService:
+  replicas: 2
+  port: 5002
+  image:
+    repository: "pokevault/catalog-service"
+    tag: "latest"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+
+orderService:
+  replicas: 2
+  port: 5003
+  image:
+    repository: "pokevault/order-service"
+    tag: "latest"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+
+nginxGateway:
+  replicas: 2
+  port: 8080
+  image:
+    repository: "pokevault/nginx-gateway"
+    tag: "latest"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
