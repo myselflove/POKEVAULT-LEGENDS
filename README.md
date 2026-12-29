@@ -52,6 +52,28 @@ kubectl -n monitoring get secret kube-prometheus-stack-grafana -o jsonpath="{.da
 
 ---
 
+## Live Screenshots & Proof of Deployment
+
+### Production AWS Cloud Architecture (`ap-south-1`)
+![PokéVault Legends — Production AWS Cloud Architecture](public/assets/production-aws-architecture.jpg)
+
+### Live Storefront (AWS ALB)
+![Live Storefront](public/assets/live-storefront.png)
+
+### Argo CD — GitOps (`Healthy` & `Synced`)
+![Argo CD Applications](public/assets/live-argocd-apps.png)
+
+### Grafana — Kubernetes / Compute Resources / Cluster
+![Grafana Kubernetes Cluster Dashboard](public/assets/live-grafana-cluster.png)
+
+### OpenCost — Real-Time FinOps Cost Allocation
+![OpenCost Dashboard](public/assets/live-opencost.png)
+
+### Prometheus — Live Scrape Targets (`UP`)
+![Prometheus Targets](public/assets/live-prometheus-targets.png)
+
+---
+
 ## Featured Storefront Visuals
 
 | Charizard Slab | Pikachu Illustrator | Shining Rayquaza | Gengar Shadow |
